@@ -1,223 +1,325 @@
 import React, { useState, useRef } from "react";
 
-
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --border-strong: #c8c5bc;
+    --text: #1a1916;
+    --text-secondary: #6b6860;
+    --text-muted: #a8a59d;
+    --accent: #1a1916;
+    --accent-fg: #ffffff;
+    --red: #c0392b;
+    --green: #27ae60;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.08), 0 8px 32px rgba(0,0,0,0.06);
+  }
+
+  body { background: var(--bg); }
 
   .wrap {
     font-family: 'IBM Plex Sans', sans-serif;
-    padding: 1.5rem;
-    max-width: 800px;
-    background: #fff;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
     min-height: 100vh;
-    color: #111;
+    color: var(--text);
+    background: var(--bg);
   }
 
+  /* Header */
   .header {
     display: flex;
-    align-items: baseline;
-    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1.5px solid #111;
+    padding-bottom: 1.25rem;
+    border-bottom: 1.5px solid var(--border-strong);
   }
 
-  .header h1 {
+  .header-left { display: flex; align-items: baseline; gap: 10px; }
+
+  .logo {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 18px;
-    font-weight: 500;
-    letter-spacing: -0.5px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
   }
 
-  .header span {
-    font-size: 12px;
-    color: #888;
+  .logo-dot { color: var(--red); }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--text-muted);
     font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .header-badge {
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text-muted);
+    background: var(--border);
+    padding: 3px 9px;
+    border-radius: 20px;
     letter-spacing: 0.5px;
   }
 
-  .grid {
+  /* Main side-by-side layout */
+  .main-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .form-col {
+    display: flex;
+    flex-direction: column;
     gap: 1rem;
   }
 
-  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .preview-col {
+    position: sticky;
+    top: 1.5rem;
+  }
 
+  .preview-placeholder {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: var(--surface);
+  }
+
+  .preview-placeholder-icon {
+    font-size: 32px;
+    margin-bottom: 0.75rem;
+    opacity: 0.3;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  /* Section label */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .full { grid-column: 1 / -1; }
+
+  /* Field */
   .field { display: flex; flex-direction: column; gap: 5px; }
-  .field.full { grid-column: 1 / -1; }
 
   label {
     font-size: 11px;
     font-weight: 500;
-    color: #666;
+    color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     font-family: 'IBM Plex Mono', monospace;
   }
 
   input, select, textarea {
     font-family: 'IBM Plex Sans', sans-serif;
     font-size: 14px;
-    color: #111;
-    background: #fff;
-    border: 0.5px solid #bbb;
-    border-radius: 8px;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 9px 12px;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     width: 100%;
   }
 
+  input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
   input:focus, select:focus, textarea:focus {
-    border-color: #111;
-    box-shadow: 0 0 0 2px rgba(0,0,0,0.06);
+    border-color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(26,25,22,0.07);
   }
 
-  textarea { resize: vertical; min-height: 72px; }
+  textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
 
-  .section-label {
-    font-size: 11px;
-    font-weight: 500;
-    color: #aaa;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-family: 'IBM Plex Mono', monospace;
-    margin: 1.5rem 0 0.75rem;
-    padding-bottom: 6px;
-    border-bottom: 0.5px solid #eee;
-  }
-
-  .payment-toggle { display: flex; gap: 8px; }
+  /* Payment toggle */
+  .payment-toggle { display: flex; gap: 6px; }
 
   .payment-btn {
     flex: 1;
     padding: 9px 0;
-    border: 0.5px solid #bbb;
-    border-radius: 8px;
-    background: #fff;
-    font-size: 13px;
-    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
     font-family: 'IBM Plex Mono', monospace;
-    color: #666;
+    color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.15s;
     letter-spacing: 0.5px;
+    text-transform: uppercase;
   }
 
-  .payment-btn.active {
-    background: #111;
-    color: #fff;
-    border-color: #111;
-  }
+  .payment-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .payment-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .payment-btn.active.cod { background: var(--red); border-color: var(--red); }
+  .payment-btn.active.prepaid { background: var(--green); border-color: var(--green); }
 
-  @media print {
-  body {
-    margin: 0;
-  }
-
-  .label-doc {
-    width: 3in;
-    height: 5in;
-    margin: 0;
-    page-break-after: avoid;
-  }
-}
-
+  /* Total bar */
   .total-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    background: #f5f5f5;
-    border-radius: 8px;
-    border: 0.5px solid #eee;
-    margin-top: 1.5rem;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
   }
 
-  .total-bar .lbl {
-    font-size: 11px;
-    color: #aaa;
+  .total-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
     font-family: 'IBM Plex Mono', monospace;
     letter-spacing: 0.5px;
     text-transform: uppercase;
   }
 
-  .total-bar .amt {
+  .total-amt {
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 600;
     font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
   }
 
-  .total-bar .amt span {
-    font-size: 13px;
-    color: #888;
+  .total-amt span {
+    font-size: 12px;
+    color: var(--text-muted);
     margin-left: 4px;
+    font-weight: 400;
   }
 
+  /* Generate button */
   .gen-btn {
     width: 100%;
-    margin-top: 1rem;
-    padding: 12px;
-    background: #111;
-    color: #fff;
+    padding: 13px;
+    background: var(--accent);
+    color: var(--accent-fg);
     border: none;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
     font-family: 'IBM Plex Mono', monospace;
-    letter-spacing: 0.8px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: opacity 0.15s;
+    transition: opacity 0.15s, transform 0.1s;
   }
 
-  .gen-btn:hover { opacity: 0.85; }
-  .gen-btn:active { opacity: 0.7; }
+  .gen-btn:hover { opacity: 0.88; }
+  .gen-btn:active { opacity: 0.75; transform: scale(0.995); }
 
-  .preview {
-    margin-top: 1.5rem;
-    border: 0.5px solid #ddd;
-    border-radius: 12px;
+  /* Preview panel */
+  .preview-panel {
+    border: 1px solid var(--border);
+    border-radius: 14px;
     overflow: hidden;
+    box-shadow: var(--shadow-md);
+    background: var(--surface);
   }
 
   .preview-header {
-    padding: 10px 16px;
-    background: #f9f9f9;
-    border-bottom: 0.5px solid #eee;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
+  .preview-header-left { display: flex; align-items: center; gap: 7px; }
+  .preview-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
   .preview-header span {
-    font-size: 11px;
-    color: #aaa;
+    font-size: 10px;
+    color: var(--text-secondary);
     font-family: 'IBM Plex Mono', monospace;
     text-transform: uppercase;
     letter-spacing: 0.8px;
   }
 
   .dl-btn {
-    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
     font-family: 'IBM Plex Mono', monospace;
-    color: #555;
-    background: none;
-    border: 0.5px solid #ccc;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     padding: 4px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
   }
 
-  .dl-btn:hover { background: #fff; }
+  .dl-btn:hover { background: var(--text); color: var(--accent-fg); border-color: var(--text); }
   .dl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .label-canvas { padding: 0.2rem; background: #fff; }
+  .label-canvas {
+    padding: 1rem;
+    background: #dddbd4;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: auto;
+  }
 
+  /* Label doc */
   .label-doc {
     border: 1px solid #000;
     font-family: 'Arial', sans-serif;
@@ -229,78 +331,39 @@ const styles = `
     height: 5in;
     box-sizing: border-box;
     overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    flex-shrink: 0;
   }
 
-  .ld-box {
-  border: 1px solid #000;
-  padding: 0.06in;
-  margin-bottom: 0.06in;
-}
-
-  .ld-header { 
-    border-bottom: 2px solid #000; 
-    padding-bottom: 0.08in;
-    margin-bottom: 0.08in;
-    font-weight: bold;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-  }
-
-  .ld-section {
-    margin-bottom: 0.08in;
-    padding-bottom: 0.05in;
-    border-bottom: 1px solid #000;
-  }
-
+  .ld-box { border: 1px solid #000; padding: 0.06in; margin-bottom: 0.06in; }
+  .ld-header { border-bottom: 2px solid #000; padding-bottom: 0.08in; margin-bottom: 0.08in; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .ld-section { margin-bottom: 0.08in; padding-bottom: 0.05in; border-bottom: 1px solid #000; }
   .ld-section:last-child { border-bottom: none; }
-  .ld-section.payment-section {
-    border-top: 2px solid #000;
-    border-bottom: 2px solid #000;
-    padding: 0.06in 0;
-    margin: 0.05in 0;
-  }
-
+  .ld-section.payment-section { border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 0.06in 0; margin: 0.05in 0; }
   .ld-label { font-size: 9px; font-weight: bold; color: #333; text-transform: uppercase; letter-spacing: 0.5px; }
   .ld-value { font-size: 11px; font-weight: bold; margin-top: 2px; }
   .ld-small { font-size: 10px; }
-
   .ld-row { display: flex; justify-content: space-between; align-items: center; margin: 2px 0; font-size: 10px; }
-  .ld-col-left { flex: 1; }
-  .ld-col-right { text-align: right; }
-
 
   .ld-product-table { width: 100%; border-collapse: collapse; font-size: 9px; margin: 0.05in 0; }
-  .ld-product-table th {
-    text-align: left;
-    font-size: 8px;
-    font-weight: bold;
-    text-transform: uppercase;
-    color: #000;
-    padding: 3px 2px;
-    border-bottom: 1.5px solid #000;
-    border-top: 1.5px solid #000;
-    letter-spacing: 0.3px;
-  }
+  .ld-product-table th { text-align: left; font-size: 8px; font-weight: bold; text-transform: uppercase; color: #000; padding: 3px 2px; border-bottom: 1.5px solid #000; border-top: 1.5px solid #000; letter-spacing: 0.3px; }
   .ld-product-table td { padding: 2px; vertical-align: top; border-bottom: 1px solid #333; font-weight: 500; }
   .ld-product-table th:last-child, .ld-product-table td:last-child { text-align: right; }
-  .ld-product-table tr.total-row td {
-    border-top: 1.5px solid #000;
-    border-bottom: 1.5px solid #000;
-    font-weight: bold;
-    padding: 3px 2px;
+  .ld-product-table tr.total-row td { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; font-weight: bold; padding: 3px 2px; }
+
+  @media print {
+    body { margin: 0; }
+    .label-doc { width: 3in; height: 5in; margin: 0; page-break-after: avoid; box-shadow: none; }
   }
 
-  .ld-footer {
-    margin-top: 0.03in;
-    padding-top: 0.03in;
-    border-top: 1px solid #000;
-    text-align: center;
-    font-size: 8px;
-    font-weight: bold;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    color: #333;
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .preview-col { position: static; }
+  }
+
+  @media (max-width: 540px) {
+    .grid { grid-template-columns: 1fr; }
+    .wrap { padding: 1rem 1rem 3rem; }
   }
 `;
 
@@ -362,11 +425,9 @@ export default function ShippingLabelGenerator() {
       });
 
       const imgData = canvas.toDataURL("image/png");
-
-      const doc = new jsPDF({ unit: "in", format: [3, 5] })
+      const doc = new jsPDF({ unit: "in", format: [3, 5] });
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
-
       const margin = 0.1;
       const availW = pageW - margin * 2;
       const ratio = canvas.height / canvas.width;
@@ -374,7 +435,7 @@ export default function ShippingLabelGenerator() {
       const startY = Math.max(margin, (pageH - drawH) / 2);
 
       doc.addImage(imgData, "PNG", margin, startY, availW, drawH);
-      doc.save(`shipping-label-${form.orderId}.pdf`);
+      doc.save(`shipping-label-${form.orderId || "draft"}.pdf`);
     } catch (err) {
       console.error("PDF generation failed:", err);
       alert("PDF generation failed. Please try again.");
@@ -387,241 +448,224 @@ export default function ShippingLabelGenerator() {
     <>
       <style>{styles}</style>
       <div className="wrap">
+
+        {/* Header */}
         <div className="header">
-          <h1>HOMOUNTAIN</h1>
-          <span>Shipping Label Generator</span>
+          <div className="header-left">
+            <span className="logo"><span className="logo-dot">HOM</span>OUNTAIN</span>
+            <span className="header-sub">Shipping Labels</span>
+          </div>
+          <span className="header-badge">v1.0</span>
         </div>
 
-        <p className="section-label">Shipping Address</p>
-        <div className="grid">
-          <div className="field">
-            <label>Customer name</label>
-            <input
-              type="text"
-              placeholder="Full name"
-              value={form.name}
-              onChange={set("name")}
-            />
-          </div>
-          <div className="field">
-            <label>Mobile</label>
-            <input
-              type="tel"
-              placeholder="+91 XXXXX XXXXX"
-              value={form.mobile}
-              onChange={set("mobile")}
-            />
-          </div>
-          <div className="field full">
-            <label>Address</label>
-            <textarea
-              placeholder="Street, House Number"
-              value={form.address}
-              onChange={set("address")}
-            />
-          </div>
-          <div className="field">
-            <label>City</label>
-            <input
-              type="text"
-              placeholder="City"
-              value={form.city}
-              onChange={set("city")}
-            />
-          </div>
-          <div className="field">
-            <label>State</label>
-            <input
-              type="text"
-              placeholder="State"
-              value={form.state}
-              onChange={set("state")}
-            />
-          </div>
-          <div className="field">
-            <label>PIN Code</label>
-            <input
-              type="text"
-              placeholder="PIN"
-              value={form.pin}
-              onChange={set("pin")}
-            />
-          </div>
-        </div>
+        {/* Side-by-side layout */}
+        <div className="main-layout">
 
-        <p className="section-label">Order Details</p>
-        <div className="grid">
-          <div className="field">
-            <label>Order ID</label>
-            <input
-              type="text"
-              placeholder="e.g., 33991927"
-              value={form.orderId}
-              onChange={set("orderId")}
-            />
-          </div>
-        </div>
+          {/* LEFT: Form */}
+          <div className="form-col">
 
-        <p className="section-label">Product Details</p>
-        <div className="grid">
-          <div className="field full">
-            <label>Product name & SKU</label>
-            <input
-              type="text"
-              placeholder="Product description / SKU"
-              value={form.product}
-              onChange={set("product")}
-            />
-          </div>
-          <div className="field">
-            <label>Quantity</label>
-            <input
-              type="number"
-              min="1"
-              value={form.qty}
-              onChange={set("qty")}
-            />
-          </div>
-          <div className="field">
-            <label>Price per unit (INR)</label>
-            <input
-              type="number"
-              min="0"
-              value={form.price}
-              onChange={set("price")}
-            />
-          </div>
-        </div>
-
-        <p className="section-label">Payment & Delivery</p>
-        <div className="grid">
-          <div className="field">
-            <label>Payment Mode</label>
-            <div className="payment-toggle">
-              <button
-                className={`payment-btn${form.payment === "COD" ? " active" : ""}`}
-                onClick={() => setPayment("COD")}
-              >
-                COD
-              </button>
-              <button
-                className={`payment-btn${form.payment === "Prepaid" ? " active" : ""}`}
-                onClick={() => setPayment("Prepaid")}
-              >
-                Prepaid
-              </button>
-            </div>
-          </div>
-          <div className="field full">
-            <label>Delivery Notes</label>
-            <input
-              type="text"
-              placeholder="e.g., No Open Delivery Available"
-              value={form.deliveryNotes}
-              onChange={set("deliveryNotes")}
-            />
-          </div>
-        </div>
-
-        <button className="gen-btn" onClick={handleGenerate}>
-          Generate Shipping Label
-        </button>
-
-        {showPreview && (
-          <div className="preview">
-            <div className="preview-header">
-              <span>Label Preview (3×5 inches)</span>
-              <button
-                className="dl-btn"
-                onClick={handleDownload}
-                disabled={downloading}
-              >
-                {downloading ? "Generating…" : "Download PDF ↓"}
-              </button>
-            </div>
-            <div className="label-canvas">
-              <div className="label-doc" ref={labelRef}>
-
-                <div className="ld-box">
-                  {/* Ship To */}
-                  <div className="ld-header">Ship to</div>
-                  <div className="ld-value">{form.name || "—"}</div>
-                  <div className="ld-small">
-                    {form.address || "—"}
-                    <br />
-                    {form.city}, {form.state} - {form.pin}
-                    <br />
-                    {form.mobile || "—"}
-                  </div>
-
-                  <div className="ld-section">
-                    <div className="ld-label">Order Details</div>
-                    <div className="ld-small" style={{ marginTop: "3px" }}>
-                      <div className="ld-row">
-                        <span>Order ID:</span>
-                        <strong>{form.orderId}</strong>
-                      </div>
-                    </div>
-                  </div>
+            <div className="card">
+              <p className="section-label">Shipping Address</p>
+              <div className="grid">
+                <div className="field">
+                  <label>Customer Name</label>
+                  <input type="text" placeholder="Full name" value={form.name} onChange={set("name")} />
                 </div>
-
-                <div className="ld-section payment-section">
-                  <div style={{ textAlign: "center", fontWeight: "bold", fontSize: "10px" }}>
-                    {form.payment === "COD" ? "CASH ON DELIVERY" : "PREPAID"}
-                  </div>
+                <div className="field">
+                  <label>Mobile</label>
+                  <input type="tel" placeholder="+91 XXXXX XXXXX" value={form.mobile} onChange={set("mobile")} />
                 </div>
-
-                <div className="ld-box">
-                  <div className="ld-section">
-                    <div className="ld-label">Delivery Instructions</div>
-                    <div className="ld-small" style={{ marginTop: "3px", fontSize: "9px" }}>
-                      {form.deliveryNotes}
-                    </div>
-                  </div>
-
-
-
-                  {/* Company Info */}
-                  <div className="ld-section">
-                    <div style={{ fontSize: "9px", fontWeight: "bold" }}>
-                      {COMPANY.name}<br />
-                      {COMPANY.phone}<br />
-                      {COMPANY.address}
-                    </div>
-                    <div style={{ textAlign: "right", fontSize: "8px", marginTop: "2px" }}>
-                      {now}
-                    </div>
-                  </div>
+                <div className="field full">
+                  <label>Address</label>
+                  <textarea placeholder="Street, House Number" value={form.address} onChange={set("address")} />
                 </div>
-
-                <div className="ld-box">
-                  {/* Product Table */}
-                  <table className="ld-product-table">
-                    <thead>
-                      <tr>
-                        <th>Product / SKU</th>
-                        <th>Qty</th>
-                        <th>Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>{form.product || "—"}</td>
-                        <td>{form.qty}</td>
-                        <td>₹{(Number(form.price) * Number(form.qty)).toLocaleString("en-IN")}</td>
-                      </tr>
-                      <tr className="total-row">
-                        <td colSpan={2}>Total</td>
-                        <td>₹{total.toLocaleString("en-IN")} INR</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                <div className="field">
+                  <label>City</label>
+                  <input type="text" placeholder="City" value={form.city} onChange={set("city")} />
                 </div>
-
+                <div className="field">
+                  <label>State</label>
+                  <input type="text" placeholder="State" value={form.state} onChange={set("state")} />
+                </div>
+                <div className="field">
+                  <label>PIN Code</label>
+                  <input type="text" placeholder="PIN" value={form.pin} onChange={set("pin")} />
+                </div>
               </div>
             </div>
+
+            <div className="card">
+              <p className="section-label">Order Details</p>
+              <div className="grid">
+                <div className="field">
+                  <label>Order ID</label>
+                  <input type="text" placeholder="e.g., 33991927" value={form.orderId} onChange={set("orderId")} />
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <p className="section-label">Product Details</p>
+              <div className="grid">
+                <div className="field full">
+                  <label>Product Name &amp; SKU</label>
+                  <input type="text" placeholder="Product description / SKU" value={form.product} onChange={set("product")} />
+                </div>
+                <div className="field">
+                  <label>Quantity</label>
+                  <input type="number" min="1" value={form.qty} onChange={set("qty")} />
+                </div>
+                <div className="field">
+                  <label>Price Per Unit (INR)</label>
+                  <input type="number" min="0" value={form.price} onChange={set("price")} />
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <p className="section-label">Payment &amp; Delivery</p>
+              <div className="grid">
+                <div className="field">
+                  <label>Payment Mode</label>
+                  <div className="payment-toggle">
+                    <button
+                      className={`payment-btn cod${form.payment === "COD" ? " active" : ""}`}
+                      onClick={() => setPayment("COD")}
+                    >COD</button>
+                    <button
+                      className={`payment-btn prepaid${form.payment === "Prepaid" ? " active" : ""}`}
+                      onClick={() => setPayment("Prepaid")}
+                    >Prepaid</button>
+                  </div>
+                </div>
+                <div className="field full">
+                  <label>Delivery Notes</label>
+                  <input
+                    type="text"
+                    placeholder="e.g., No Open Delivery Available"
+                    value={form.deliveryNotes}
+                    onChange={set("deliveryNotes")}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="card" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div className="total-bar">
+                <div>
+                  <div className="total-lbl">Order Total</div>
+                  <div style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "2px", fontFamily: "IBM Plex Mono, monospace" }}>
+                    {form.qty} × ₹{Number(form.price).toLocaleString("en-IN")}
+                  </div>
+                </div>
+                <div className="total-amt">
+                  ₹{total.toLocaleString("en-IN")}<span>INR</span>
+                </div>
+              </div>
+              <button className="gen-btn" onClick={handleGenerate}>
+                Generate Shipping Label →
+              </button>
+            </div>
+
           </div>
-        )}
+          {/* END LEFT */}
+
+          {/* RIGHT: Preview */}
+          <div className="preview-col">
+            {!showPreview ? (
+              <div className="preview-placeholder">
+                <div className="preview-placeholder-icon">📦</div>
+                <div>Label preview will<br />appear here</div>
+              </div>
+            ) : (
+              <div className="preview-panel">
+                <div className="preview-header">
+                  <div className="preview-header-left">
+                    <div className="preview-dot" />
+                    <span>Preview — 3×5 in</span>
+                  </div>
+                  <button className="dl-btn" onClick={handleDownload} disabled={downloading}>
+                    {downloading ? "Wait…" : "↓ PDF"}
+                  </button>
+                </div>
+                <div className="label-canvas">
+                  <div className="label-doc" ref={labelRef}>
+
+                    <div className="ld-box">
+                      <div className="ld-header">Ship to</div>
+                      <div className="ld-value">{form.name || "—"}</div>
+                      <div className="ld-small">
+                        {form.address || "—"}<br />
+                        {form.city}, {form.state} - {form.pin}<br />
+                        {form.mobile || "—"}
+                      </div>
+                      <div className="ld-section" style={{ marginTop: "0.06in" }}>
+                        <div className="ld-label">Order Details</div>
+                        <div className="ld-small" style={{ marginTop: "3px" }}>
+                          <div className="ld-row">
+                            <span>Order ID:</span>
+                            <strong>{form.orderId || "—"}</strong>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ld-section payment-section">
+                      <div style={{ textAlign: "center", fontWeight: "bold", fontSize: "10px" }}>
+                        {form.payment === "COD" ? "CASH ON DELIVERY" : "PREPAID"}
+                      </div>
+                    </div>
+
+                    <div className="ld-box">
+                      <div className="ld-section">
+                        <div className="ld-label">Delivery Instructions</div>
+                        <div className="ld-small" style={{ marginTop: "3px", fontSize: "9px" }}>
+                          {form.deliveryNotes}
+                        </div>
+                      </div>
+                      <div className="ld-section">
+                        <div style={{ fontSize: "9px", fontWeight: "bold" }}>
+                          {COMPANY.name}<br />
+                          {COMPANY.phone}<br />
+                          {COMPANY.address}
+                        </div>
+                        <div style={{ textAlign: "right", fontSize: "8px", marginTop: "2px" }}>
+                          {now}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ld-box">
+                      <table className="ld-product-table">
+                        <thead>
+                          <tr>
+                            <th>Product / SKU</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>{form.product || "—"}</td>
+                            <td>{form.qty}</td>
+                            <td>₹{(Number(form.price) * Number(form.qty)).toLocaleString("en-IN")}</td>
+                          </tr>
+                          <tr className="total-row">
+                            <td colSpan={2}>Total</td>
+                            <td>₹{total.toLocaleString("en-IN")} INR</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* END RIGHT */}
+
+        </div>
       </div>
     </>
   );
