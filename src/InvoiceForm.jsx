@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 
 
 const styles = `
@@ -219,17 +219,23 @@ const styles = `
   .label-canvas { padding: 0.2rem; background: #fff; }
 
   .label-doc {
-    border: 2px solid #000;
+    border: 1px solid #000;
     font-family: 'Arial', sans-serif;
     font-size: 11px;
     color: #111;
     background: #fff;
-    padding: 0.2in;
+    padding: 8px;
     width: 3in;
     height: 5in;
     box-sizing: border-box;
     overflow: hidden;
   }
+
+  .ld-box {
+  border: 1px solid #000;
+  padding: 0.06in;
+  margin-bottom: 0.06in;
+}
 
   .ld-header { 
     border-bottom: 2px solid #000; 
@@ -536,23 +542,25 @@ export default function ShippingLabelGenerator() {
             <div className="label-canvas">
               <div className="label-doc" ref={labelRef}>
 
-                {/* Ship To */}
-                <div className="ld-header">Ship to</div>
-                <div className="ld-value">{form.name || "—"}</div>
-                <div className="ld-small">
-                  {form.address || "—"}
-                  <br />
-                  {form.city}, {form.state} - {form.pin}
-                  <br />
-                  {form.mobile || "—"}
-                </div>
+                <div className="ld-box">
+                  {/* Ship To */}
+                  <div className="ld-header">Ship to</div>
+                  <div className="ld-value">{form.name || "—"}</div>
+                  <div className="ld-small">
+                    {form.address || "—"}
+                    <br />
+                    {form.city}, {form.state} - {form.pin}
+                    <br />
+                    {form.mobile || "—"}
+                  </div>
 
-                <div className="ld-section">
-                  <div className="ld-label">Order Details</div>
-                  <div className="ld-small" style={{ marginTop: "3px" }}>
-                    <div className="ld-row">
-                      <span>Order ID:</span>
-                      <strong>{form.orderId}</strong>
+                  <div className="ld-section">
+                    <div className="ld-label">Order Details</div>
+                    <div className="ld-small" style={{ marginTop: "3px" }}>
+                      <div className="ld-row">
+                        <span>Order ID:</span>
+                        <strong>{form.orderId}</strong>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -563,48 +571,52 @@ export default function ShippingLabelGenerator() {
                   </div>
                 </div>
 
-                <div className="ld-section">
-                  <div className="ld-label">Delivery Instructions</div>
-                  <div className="ld-small" style={{ marginTop: "3px", fontSize: "9px" }}>
-                    {form.deliveryNotes}
+                <div className="ld-box">
+                  <div className="ld-section">
+                    <div className="ld-label">Delivery Instructions</div>
+                    <div className="ld-small" style={{ marginTop: "3px", fontSize: "9px" }}>
+                      {form.deliveryNotes}
+                    </div>
+                  </div>
+
+
+
+                  {/* Company Info */}
+                  <div className="ld-section">
+                    <div style={{ fontSize: "9px", fontWeight: "bold" }}>
+                      {COMPANY.name}<br />
+                      {COMPANY.phone}<br />
+                      {COMPANY.address}
+                    </div>
+                    <div style={{ textAlign: "right", fontSize: "8px", marginTop: "2px" }}>
+                      {now}
+                    </div>
                   </div>
                 </div>
 
-
-
-                {/* Company Info */}
-                <div className="ld-section">
-                  <div style={{ fontSize: "9px", fontWeight: "bold" }}>
-                    {COMPANY.name}<br />
-                    {COMPANY.phone}<br />
-                    {COMPANY.address}
-                  </div>
-                  <div style={{ textAlign: "right", fontSize: "8px", marginTop: "2px" }}>
-                    {now}
-                  </div>
+                <div className="ld-box">
+                  {/* Product Table */}
+                  <table className="ld-product-table">
+                    <thead>
+                      <tr>
+                        <th>Product / SKU</th>
+                        <th>Qty</th>
+                        <th>Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>{form.product || "—"}</td>
+                        <td>{form.qty}</td>
+                        <td>₹{(Number(form.price) * Number(form.qty)).toLocaleString("en-IN")}</td>
+                      </tr>
+                      <tr className="total-row">
+                        <td colSpan={2}>Total</td>
+                        <td>₹{total.toLocaleString("en-IN")} INR</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-
-                {/* Product Table */}
-                <table className="ld-product-table">
-                  <thead>
-                    <tr>
-                      <th>Product / SKU</th>
-                      <th>Qty</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>{form.product || "—"}</td>
-                      <td>{form.qty}</td>
-                      <td>₹{(Number(form.price) * Number(form.qty)).toLocaleString("en-IN")}</td>
-                    </tr>
-                    <tr className="total-row">
-                      <td colSpan={2}>Total</td>
-                      <td>₹{total.toLocaleString("en-IN")} INR</td>
-                    </tr>
-                  </tbody>
-                </table>
 
               </div>
             </div>
