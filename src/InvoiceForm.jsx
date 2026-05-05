@@ -399,6 +399,27 @@ export default function ShippingLabelGenerator() {
   const setPayment = (val) =>
     setForm((prev) => ({ ...prev, payment: val }));
 
+  const fetchLocationFromPincode = async (pin) => {
+    if (pin.length !== 6) return;
+
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const data = await res.json();
+
+      if (data[0].Status === "Success") {
+        const postOffice = data[0].PostOffice[0];
+
+        setForm((prev) => ({
+          ...prev,
+          city: postOffice.District,
+          state: postOffice.State,
+        }));
+      }
+    } catch (err) {
+      console.error("Pincode fetch error:", err);
+    }
+  };
+
   const total = (Number(form.qty) || 0) * (Number(form.price) || 0);
 
   const now = new Date().toLocaleString("en-IN", {
@@ -473,7 +494,30 @@ export default function ShippingLabelGenerator() {
                 </div>
                 <div className="field">
                   <label>Mobile</label>
-                  <input type="tel" placeholder="+91 XXXXX XXXXX" value={form.mobile} onChange={set("mobile")} />
+                  <div style={{ display: "flex", alignItems: "center" }}>
+                    <span style={{
+                      padding: "9px 10px",
+                      background: "#eee",
+                      border: "1px solid var(--border)",
+                      borderRight: "none",
+                      borderRadius: "6px 0 0 6px",
+                      fontSize: "14px"
+                    }}>
+                      +91
+                    </span>
+
+                    <input
+                      type="tel"
+                      placeholder="XXXXXXXXXX"
+                      value={form.mobile}
+                      onChange={(e) => {
+                        // only allow 10 digits
+                        const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        setForm(prev => ({ ...prev, mobile: val }));
+                      }}
+                      style={{ borderRadius: "0 6px 6px 0" }}
+                    />
+                  </div>
                 </div>
                 <div className="field full">
                   <label>Address</label>
@@ -489,7 +533,20 @@ export default function ShippingLabelGenerator() {
                 </div>
                 <div className="field">
                   <label>PIN Code</label>
-                  <input type="text" placeholder="PIN" value={form.pin} onChange={set("pin")} />
+                  <input
+                    type="text"
+                    placeholder="PIN"
+                    value={form.pin}
+                    onChange={(e) => {
+                      const pin = e.target.value.replace(/\D/g, "").slice(0, 6);
+
+                      setForm((prev) => ({ ...prev, pin }));
+
+                      if (pin.length === 6) {
+                        fetchLocationFromPincode(pin);
+                      }
+                    }}
+                  />
                 </div>
               </div>
             </div>
@@ -509,7 +566,19 @@ export default function ShippingLabelGenerator() {
               <div className="grid">
                 <div className="field full">
                   <label>Product Name &amp; SKU</label>
-                  <input type="text" placeholder="Product description / SKU" value={form.product} onChange={set("product")} />
+                  <input
+                    type="text"
+                    placeholder="Product description / SKU"
+                    value={form.product}
+                    onChange={set("product")}
+                  />
+                  <select value={form.product} onChange={set("product")}>
+                    <option value="">Select Product</option>
+                    <option value="3 Layer Egg Storage Box with Airtight Lid">3 Layer Egg Storage Box with Airtight Lid</option>
+                    {/* <option value="Tshirt White - SKU002">Tshirt White - SKU002</option>
+                    <option value="Hoodie Blue - SKU003">Hoodie Blue - SKU003</option>
+                    <option value="Cap Red - SKU004">Cap Red - SKU004</option> */}
+                  </select>
                 </div>
                 <div className="field">
                   <label>Quantity</label>
@@ -597,7 +666,7 @@ export default function ShippingLabelGenerator() {
                       <div className="ld-small">
                         {form.address || "—"}<br />
                         {form.city}, {form.state} - {form.pin}<br />
-                        {form.mobile || "—"}
+                        {form.mobile ? `+91 ${form.mobile}` : "—"}
                       </div>
                       <div className="ld-section" style={{ marginTop: "0.06in" }}>
                         <div className="ld-label">Order Details</div>
